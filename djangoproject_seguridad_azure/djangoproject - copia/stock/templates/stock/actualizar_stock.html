@@ -1,0 +1,154 @@
+{% extends 'stock/base.html' %}
+{% block title %}Actualizar Stock — VendingStock{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">📦 <span>Actualizar Stock</span></h2>
+    <a href="{% url 'lista_productos' %}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:800px;">
+
+    <!-- Info del producto -->
+    <div class="form-card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px;">
+        <span style="font-size:4rem;">{{ producto.imagen_emoji }}</span>
+        <h3 style="font-size:1.2rem; font-weight:700;">{{ producto.nombre }}</h3>
+        <p style="color:var(--text-muted); font-size:0.85rem;">{{ producto.get_categoria_display }}</p>
+
+        <div style="width:100%; margin:12px 0;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">
+                <span>Stock actual</span>
+                <span>{{ producto.stock_actual }} / {{ producto.stock_maximo }}</span>
+            </div>
+            <div class="stock-bar-track" style="height:10px;">
+                <div class="stock-bar-fill {% if producto.estado_stock == 'agotado' %}fill-red{% elif producto.estado_stock == 'bajo' %}fill-orange{% else %}fill-green{% endif %}"
+                     style="width:{{ producto.porcentaje_stock }}%"></div>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:16px; justify-content:center;">
+            <div style="text-align:center;">
+                <div style="font-family:var(--mono); font-size:2rem; font-weight:700; color:var(--accent);">{{ producto.stock_actual }}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Actual</div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-family:var(--mono); font-size:2rem; font-weight:700; color:var(--warning);">{{ producto.stock_minimo }}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Mínimo</div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-family:var(--mono); font-size:2rem; font-weight:700; color:var(--accent2);">{{ producto.stock_maximo }}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Máximo</div>
+            </div>
+        </div>
+
+        <span class="badge badge-{{ producto.estado_stock }}" style="font-size:0.8rem; padding:4px 12px;">
+            Estado: {{ producto.estado_stock }}
+        </span>
+    </div>
+
+    <!-- Formulario -->
+    <div class="form-card">
+        <h3 style="font-family:var(--mono); font-size:0.9rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:2px; margin-bottom:20px;">Registrar Movimiento</h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">Tipo de Movimiento</label>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <label style="flex:1; cursor:pointer;">
+                        <input type="radio" name="tipo" value="entrada" style="display:none;" onchange="updateTipo(this)">
+                        <div class="tipo-option" id="opt-entrada" style="padding:10px; border-radius:8px; border:1px solid var(--border); text-align:center; font-size:0.85rem; font-weight:600; transition:all 0.2s; background:var(--surface2);">
+                            ➕ Entrada
+                        </div>
+                    </label>
+                    <label style="flex:1; cursor:pointer;">
+                        <input type="radio" name="tipo" value="salida" style="display:none;" onchange="updateTipo(this)">
+                        <div class="tipo-option" id="opt-salida" style="padding:10px; border-radius:8px; border:1px solid var(--border); text-align:center; font-size:0.85rem; font-weight:600; transition:all 0.2s; background:var(--surface2);">
+                            ➖ Salida
+                        </div>
+                    </label>
+                    <label style="flex:1; cursor:pointer;">
+                        <input type="radio" name="tipo" value="ajuste" style="display:none;" onchange="updateTipo(this)">
+                        <div class="tipo-option" id="opt-ajuste" style="padding:10px; border-radius:8px; border:1px solid var(--border); text-align:center; font-size:0.85rem; font-weight:600; transition:all 0.2s; background:var(--surface2);">
+                            🔧 Ajuste
+                        </div>
+                    </label>
+                </div>
+                <p id="tipo-hint" style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">Selecciona un tipo de movimiento</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" id="cantidad-label">Cantidad</label>
+                <input type="number" name="cantidad" id="cantidad-input" class="form-control" min="0" max="{{ producto.stock_maximo }}" required placeholder="0">
+                <p id="cantidad-hint" style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;"></p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Nota (opcional)</label>
+                <input type="text" name="nota" class="form-control" placeholder="Ej: Recarga semanal, venta especial...">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">
+                ✅ Confirmar Movimiento
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+const stockActual = {{ producto.stock_actual }};
+const stockMax = {{ producto.stock_maximo }};
+
+const hints = {
+    entrada: 'Suma unidades al stock actual. Ej: recarga de la máquina.',
+    salida: 'Resta unidades. Máximo disponible: ' + stockActual + ' unidades.',
+    ajuste: 'Fija el stock a un valor exacto. El stock pasará a ser el número que ingreses.'
+};
+
+const colors = {
+    entrada: 'var(--accent)',
+    salida: 'var(--danger)',
+    ajuste: 'var(--accent2)'
+};
+
+const labels = {
+    entrada: 'Cantidad a agregar',
+    salida: 'Cantidad a retirar',
+    ajuste: 'Nuevo stock total'
+};
+
+function updateTipo(radio) {
+    document.querySelectorAll('.tipo-option').forEach(el => {
+        el.style.borderColor = 'var(--border)';
+        el.style.color = 'var(--text-muted)';
+        el.style.background = 'var(--surface2)';
+    });
+    const opt = document.getElementById('opt-' + radio.value);
+    opt.style.borderColor = colors[radio.value];
+    opt.style.color = colors[radio.value];
+    opt.style.background = 'rgba(0,0,0,0.3)';
+    document.getElementById('tipo-hint').textContent = hints[radio.value];
+    document.getElementById('cantidad-label').textContent = labels[radio.value];
+
+    const input = document.getElementById('cantidad-input');
+    if (radio.value === 'ajuste') {
+        input.max = stockMax;
+        input.placeholder = stockActual;
+        input.value = stockActual;
+    } else if (radio.value === 'salida') {
+        input.max = stockActual;
+        input.placeholder = '0';
+        input.value = '';
+    } else {
+        input.max = stockMax - stockActual;
+        input.placeholder = '0';
+        input.value = '';
+    }
+}
+
+// Seleccionar entrada por defecto
+document.querySelector('input[value="entrada"]').checked = true;
+updateTipo(document.querySelector('input[value="entrada"]'));
+</script>
+{% endblock %}

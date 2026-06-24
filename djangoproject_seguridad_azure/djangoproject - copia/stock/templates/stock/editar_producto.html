@@ -1,0 +1,82 @@
+{% extends 'stock/base.html' %}
+{% block title %}Editar Producto — RevisionStock{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">✏️ <span>Editar: {{ producto }}</span></h2>
+    <a href="{% url 'lista_productos' %}" class="btn btn-secondary">← Volver</a>
+</div>
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Código de Slot</label>
+                <input type="text" name="codigo_slot" class="form-control" value="{{ producto.codigo_slot }}" maxlength="5" required style="font-family:var(--mono);font-size:1rem;font-weight:700;text-transform:uppercase;">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Marca</label>
+                <select name="marca" class="form-control">
+                    {% for val, label in marcas %}
+                    <option value="{{ val }}" {% if val == producto.marca %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nombre del Producto</label>
+            <input type="text" name="nombre" class="form-control" value="{{ producto.nombre }}" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Categoría</label>
+                <select name="categoria" class="form-control">
+                    {% for val, label in categorias %}
+                    <option value="{{ val }}" {% if val == producto.categoria %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Precio (CLP $)</label>
+                <input type="number" name="precio" class="form-control" value="{{ producto.precio }}" required min="0">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Stock Mínimo</label>
+                <input type="number" name="stock_minimo" class="form-control" value="{{ producto.stock_minimo }}" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Stock Máximo</label>
+                <input type="number" name="stock_maximo" class="form-control" value="{{ producto.stock_maximo }}" min="1">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Foto del producto (Azure Blob Storage)</label>
+            {% with foto_actual=producto.foto_url %}
+            {% if foto_actual %}
+            <div style="margin-bottom:10px;display:flex;align-items:center;gap:14px;">
+                <img src="{{ foto_actual }}" alt="{{ producto.nombre }}" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:var(--text-muted);cursor:pointer;">
+                    <input type="checkbox" name="eliminar_foto" value="1">
+                    Eliminar foto actual
+                </label>
+            </div>
+            {% elif producto.foto_blob_name %}
+            <p style="font-size:0.78rem;color:var(--warning);margin-bottom:8px;">⚠️ Hay una foto guardada pero Azure no está configurado para mostrarla ahora.</p>
+            {% endif %}
+            {% endwith %}
+            <input type="file" name="foto" class="form-control" accept="image/*">
+            <p style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Subir una nueva foto reemplaza la anterior automáticamente.</p>
+        </div>
+
+        <div style="background:var(--surface2);border-radius:8px;padding:12px;margin-bottom:18px;font-size:0.85rem;color:var(--text-muted);">
+            💡 Para cambiar el stock usa <strong style="color:var(--text);">📦 Stock</strong>. Para ventas usa <strong style="color:var(--accent2);">📈 Registrar Venta</strong>.
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">✅ Guardar Cambios</button>
+            <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

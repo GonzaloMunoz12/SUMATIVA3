@@ -1,0 +1,70 @@
+{% extends 'stock/base.html' %}
+{% block title %}Historial — VendingStock{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">📋 <span>Historial de Movimientos</span></h2>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Antes</th>
+                <th>Después</th>
+                <th>Nota</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mov in movimientos %}
+            <tr>
+                <td>
+                    <span style="font-size:1.2rem;">{{ mov.producto.imagen_emoji }}</span>
+                    <span style="font-weight:600; margin-left:6px;">{{ mov.producto.nombre }}</span>
+                </td>
+                <td>
+                    <span class="badge
+                        {% if mov.tipo == 'entrada' %}badge-normal
+                        {% elif mov.tipo == 'salida' %}badge-agotado
+                        {% else %}badge-lleno{% endif %}">
+                        {% if mov.tipo == 'entrada' %}➕{% elif mov.tipo == 'salida' %}➖{% else %}🔧{% endif %}
+                        {{ mov.get_tipo_display }}
+                    </span>
+                </td>
+                <td style="font-family:var(--mono); font-weight:700;
+                    {% if mov.tipo == 'entrada' %}color:var(--accent)
+                    {% elif mov.tipo == 'salida' %}color:var(--danger)
+                    {% else %}color:var(--accent2){% endif %}">
+                    {% if mov.tipo == 'entrada' %}+{% elif mov.tipo == 'salida' %}-{% endif %}{{ mov.cantidad }}
+                </td>
+                <td style="font-family:var(--mono); color:var(--text-muted);">{{ mov.stock_anterior }}</td>
+                <td style="font-family:var(--mono);">{{ mov.stock_nuevo }}</td>
+                <td style="color:var(--text-muted); font-size:0.85rem;">
+                    {% if mov.nota %}{{ mov.nota }}{% else %}—{% endif %}
+                </td>
+                <td style="color:var(--text-muted); font-size:0.82rem; white-space:nowrap;">
+                    {{ mov.fecha|date:"d/m/Y H:i" }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align:center; padding:40px; color:var(--text-muted);">
+                    <div style="font-size:2.5rem; margin-bottom:10px;">📭</div>
+                    <p>No hay movimientos registrados aún.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if movimientos %}
+<p style="color:var(--text-muted); font-size:0.82rem; margin-top:12px; text-align:right;">
+    Mostrando los últimos {{ movimientos|length }} movimientos
+</p>
+{% endif %}
+{% endblock %}

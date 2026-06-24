@@ -1,0 +1,39 @@
+{% extends 'stock/base.html' %}
+{% block title %}Galería Azure — RevisionStock{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">🖼️ <span>Galería del Blob Storage (Azure)</span></h2>
+    <a href="{% url 'lista_productos' %}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:24px;font-size:0.85rem;color:var(--text-muted);">
+    🔒 Estas imágenes están guardadas en un contenedor <strong style="color:var(--text);">privado</strong> de Azure Blob Storage.
+    Cada foto se muestra mediante una URL firmada (SAS) que vence en pocos minutos.
+</div>
+
+<div class="product-grid">
+    {% for item in productos_con_foto %}
+    <div class="product-card">
+        <span class="slot-badge">{{ item.producto.codigo_slot }}</span>
+        {% if item.url %}
+        <img src="{{ item.url }}" alt="{{ item.producto.nombre }}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
+        {% else %}
+        <div style="width:100%;height:140px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);background:var(--surface2);border-radius:8px;margin-bottom:8px;">Sin imagen</div>
+        {% endif %}
+        <div class="product-name">{{ item.producto.nombre }}</div>
+        <div class="product-marca">{{ item.producto.get_marca_display }}</div>
+        <div class="product-actions">
+            <a href="{% url 'editar_producto' item.producto.pk %}" class="btn btn-secondary btn-sm">✏️ Cambiar foto</a>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-muted);">
+        <div style="font-size:3rem;margin-bottom:12px;">🖼️</div>
+        <p>Todavía no hay fotos guardadas en Azure Blob Storage.</p>
+        <div style="margin-top:16px;">
+            <a href="{% url 'agregar_producto' %}" class="btn btn-primary">➕ Agregar producto con foto</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

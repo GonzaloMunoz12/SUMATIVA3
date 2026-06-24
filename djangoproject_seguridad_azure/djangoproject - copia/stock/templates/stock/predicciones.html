@@ -1,0 +1,81 @@
+{% extends 'stock/base.html' %}
+{% block title %}Predicciones — RevisionStock{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">🔮 <span>Predicciones de Stock</span></h2>
+</div>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:28px;font-size:0.88rem;color:var(--text-muted);">
+    💡 Las predicciones se calculan en base al historial de <strong style="color:var(--text);">ventas diarias</strong> que registres. 
+    Usa el botón <strong style="color:var(--accent2);">📈 Registrar Venta</strong> en cada producto para ingresar cuánto se vendió cada día.
+</div>
+
+{% for item in datos %}
+<div class="pred-card urgencia-{{ item.urgencia }}">
+
+    <!-- Días restantes -->
+    <div style="text-align:center;">
+        {% if item.dias is not None %}
+        <div class="pred-dias {{ item.urgencia }}">{{ item.dias }}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">días</div>
+        {% else %}
+        <div style="font-size:2rem;color:var(--text-muted);">—</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);">sin datos</div>
+        {% endif %}
+    </div>
+
+    <!-- Info producto -->
+    <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <span class="slot-badge">{{ item.producto.codigo_slot }}</span>
+            <span style="font-size:1.4rem;">{{ item.producto.emoji }}</span>
+            <div>
+                <div style="font-weight:700;font-size:0.95rem;">{{ item.producto.nombre }}</div>
+                <div style="font-size:0.78rem;color:var(--accent);">{{ item.producto.get_marca_display }}</div>
+            </div>
+            <span class="badge badge-{{ item.urgencia }}" style="margin-left:auto;">
+                {% if item.urgencia == 'critico' %}🔴 CRÍTICO
+                {% elif item.urgencia == 'alto' %}🟠 ALTO
+                {% elif item.urgencia == 'medio' %}🟡 MEDIO
+                {% elif item.urgencia == 'normal' %}🟢 NORMAL
+                {% else %}⚪ SIN DATOS{% endif %}
+            </span>
+        </div>
+
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">
+            <span>📦 Stock actual: <strong style="color:var(--text);">{{ item.producto.stock_actual }}</strong></span>
+            <span>📉 Promedio/día: <strong style="color:var(--text);">{{ item.promedio }}</strong></span>
+            {% if item.fecha_estimada %}
+            <span>📅 Fecha estimada: <strong style="color:{% if item.urgencia == 'critico' %}var(--danger){% elif item.urgencia == 'alto' %}var(--warning){% else %}var(--text){% endif %};">{{ item.fecha_estimada|date:"d/m/Y" }}</strong></span>
+            {% endif %}
+        </div>
+
+        <!-- Ventas recientes mini -->
+        {% if item.ventas_recientes %}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            {% for venta in item.ventas_recientes %}
+            <span style="background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:0.75rem;">
+                {{ venta.fecha|date:"d/m" }}: <strong>{{ venta.cantidad_vendida }}</strong>
+            </span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="font-size:0.78rem;color:var(--text-muted);font-style:italic;">Sin ventas registradas aún</div>
+        {% endif %}
+    </div>
+
+    <!-- Acción -->
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+        <a href="{% url 'registrar_venta' item.producto.pk %}" class="btn btn-purple btn-sm">📈 Registrar Venta</a>
+        <a href="{% url 'actualizar_stock' item.producto.pk %}" class="btn btn-secondary btn-sm">📦 Stock</a>
+    </div>
+
+</div>
+{% empty %}
+<div style="text-align:center;padding:48px;color:var(--text-muted);">
+    <div style="font-size:3rem;margin-bottom:12px;">🔮</div>
+    <p>No hay productos para mostrar predicciones.</p>
+    <a href="{% url 'cargar_datos_iniciales' %}" class="btn btn-purple" style="margin-top:16px;">📦 Cargar Bebidas</a>
+</div>
+{% endfor %}
+{% endblock %}

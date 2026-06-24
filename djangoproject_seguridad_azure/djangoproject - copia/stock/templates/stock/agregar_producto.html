@@ -1,0 +1,69 @@
+{% extends 'stock/base.html' %}
+{% block title %}Agregar Producto — RevisionStock{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">➕ <span>Agregar Producto</span></h2>
+    <a href="{% url 'lista_productos' %}" class="btn btn-secondary">← Volver</a>
+</div>
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Código de Slot</label>
+                <input type="text" name="codigo_slot" class="form-control" placeholder="Ej: A1, B3, F5" maxlength="5" required style="font-family:var(--mono);font-size:1rem;font-weight:700;text-transform:uppercase;">
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Posición en la máquina expendedora</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Marca</label>
+                <select name="marca" class="form-control">
+                    {% for val, label in marcas %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Nombre del Producto</label>
+            <input type="text" name="nombre" class="form-control" placeholder="Ej: Coca Cola 350ml" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Categoría</label>
+                <select name="categoria" class="form-control">
+                    {% for val, label in categorias %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Precio (CLP $)</label>
+                <input type="number" name="precio" class="form-control" placeholder="1200" required min="0">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Stock Inicial</label>
+                <input type="number" name="stock_actual" class="form-control" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Stock Mínimo</label>
+                <input type="number" name="stock_minimo" class="form-control" value="5" min="0">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Stock Máximo (capacidad del slot)</label>
+            <input type="number" name="stock_maximo" class="form-control" value="20" min="1">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Foto del producto (Azure Blob Storage)</label>
+            <input type="file" name="foto" class="form-control" accept="image/*">
+            <p style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Opcional. Se guarda de forma privada en Azure y se muestra mediante una URL temporal.</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:24px;">
+            <button type="submit" class="btn btn-primary">✅ Guardar Producto</button>
+            <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

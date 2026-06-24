@@ -1,0 +1,87 @@
+{% extends 'stock/base.html' %}
+{% block title %}Registrar Venta — RevisionStock{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">📈 <span>Registrar Venta</span></h2>
+    <a href="{% url 'predicciones' %}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:860px;">
+
+    <div class="form-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+            <span class="slot-badge">{{ producto.codigo_slot }}</span>
+            <span style="font-size:2rem;">{{ producto.emoji }}</span>
+            <div>
+                <div style="font-weight:700;">{{ producto.nombre }}</div>
+                <div style="font-size:0.8rem;color:var(--accent);">{{ producto.get_marca_display }}</div>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Fecha de la Venta</label>
+                <input type="date" name="fecha" class="form-control" value="{{ hoy }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Cantidad Vendida ese Día</label>
+                <input type="number" name="cantidad_vendida" class="form-control" min="0" placeholder="Ej: 8" required>
+                <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">
+                    Ingresa 0 si ese día no se vendió nada (igual sirve para la predicción).
+                </p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nota (opcional)</label>
+                <input type="text" name="nota" class="form-control" placeholder="Ej: Día festivo, promoción...">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">
+                ✅ Guardar Venta
+            </button>
+        </form>
+    </div>
+
+    <div>
+        <h3 style="font-family:var(--mono);font-size:0.85rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;">Ventas Anteriores</h3>
+        {% if ultimas_ventas %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Fecha</th><th>Vendido</th><th>Nota</th></tr></thead>
+                <tbody>
+                    {% for venta in ultimas_ventas %}
+                    <tr>
+                        <td>{{ venta.fecha|date:"d/m/Y" }}</td>
+                        <td style="font-family:var(--mono);font-weight:700;
+                            {% if venta.cantidad_vendida == 0 %}color:var(--text-muted);
+                            {% elif venta.cantidad_vendida >= 5 %}color:var(--accent);
+                            {% else %}color:var(--text);{% endif %}">
+                            {{ venta.cantidad_vendida }} uds
+                        </td>
+                        <td style="color:var(--text-muted);font-size:0.82rem;">
+                            {% if venta.nota %}{{ venta.nota }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px;text-align:center;color:var(--text-muted);">
+            <div style="font-size:2rem;margin-bottom:8px;">📭</div>
+            <p>Sin ventas registradas aún.<br>Registra el primer día para empezar las predicciones.</p>
+        </div>
+        {% endif %}
+
+        <div style="background:var(--surface2);border-radius:10px;padding:16px;margin-top:16px;font-size:0.85rem;">
+            <div style="font-weight:700;margin-bottom:8px;">📊 Resumen actual</div>
+            <div style="color:var(--text-muted);">Stock actual: <strong style="color:var(--text);">{{ producto.stock_actual }}</strong></div>
+            <div style="color:var(--text-muted);">Promedio ventas/día: <strong style="color:var(--accent);">{{ producto.promedio_ventas_diarias }}</strong></div>
+            {% with dias=producto.dias_hasta_agotamiento %}
+            {% if dias is not None %}
+            <div style="color:var(--text-muted);">Días estimados: <strong style="color:{% if dias <= 3 %}var(--danger){% else %}var(--accent){% endif %};">~{{ dias }} días</strong></div>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+</div>
+{% endblock %}

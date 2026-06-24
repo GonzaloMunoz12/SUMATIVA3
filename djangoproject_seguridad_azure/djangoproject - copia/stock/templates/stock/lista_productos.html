@@ -1,0 +1,75 @@
+{% extends 'stock/base.html' %}
+{% block title %}Productos — RevisionStock{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h2 class="page-title">🥤 <span>Productos</span></h2>
+    <a href="{% url 'agregar_producto' %}" class="btn btn-primary">➕ Agregar</a>
+</div>
+
+<form method="get" class="search-bar">
+    <input type="text" name="buscar" class="form-control" placeholder="Buscar por slot, nombre o marca..." value="{{ buscar }}">
+    <button type="submit" class="btn btn-secondary">🔍</button>
+    <a href="{% url 'lista_productos' %}" class="filter-btn {% if not estado %}active{% endif %}">Todos</a>
+    <a href="?estado=normal" class="filter-btn {% if estado == 'normal' %}active{% endif %}">✅ Normal</a>
+    <a href="?estado=bajo" class="filter-btn {% if estado == 'bajo' %}active{% endif %}">⚠️ Bajo</a>
+    <a href="?estado=agotado" class="filter-btn {% if estado == 'agotado' %}active{% endif %}">❌ Agotado</a>
+</form>
+
+<div class="product-grid">
+    {% for producto in productos %}
+    <div class="product-card estado-{{ producto.estado_stock }}">
+        <span class="slot-badge">{{ producto.codigo_slot }}</span>
+        {% with foto=producto.foto_url %}
+        {% if foto %}
+        <img src="{{ foto }}" alt="{{ producto.nombre }}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
+        {% else %}
+        <span class="product-emoji">{{ producto.emoji }}</span>
+        {% endif %}
+        {% endwith %}
+        <div class="product-name">{{ producto.nombre }}</div>
+        <div class="product-marca">{{ producto.get_marca_display }}</div>
+        <div class="product-category">{{ producto.get_categoria_display }}</div>
+
+        <div class="stock-numbers">
+            <span>Stock</span>
+            <span>{{ producto.stock_actual }} / {{ producto.stock_maximo }}</span>
+        </div>
+        <div class="stock-bar-wrap">
+            <div class="stock-bar-track">
+                <div class="stock-bar-fill {% if producto.estado_stock == 'agotado' %}fill-red{% elif producto.estado_stock == 'bajo' %}fill-orange{% else %}fill-green{% endif %}"
+                     style="width:{{ producto.porcentaje_stock }}%"></div>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;margin-bottom:4px;">
+            <span style="font-family:var(--mono);font-size:0.9rem;color:var(--text-muted);">${{ producto.precio }}</span>
+            <span class="badge badge-{{ producto.estado_stock }}">{{ producto.estado_stock }}</span>
+        </div>
+
+        {% with dias=producto.dias_hasta_agotamiento %}
+        {% if dias is not None %}
+        <div style="font-size:0.75rem;margin-bottom:6px;{% if dias <= 3 %}color:var(--danger);{% else %}color:var(--text-muted);{% endif %}">
+            🔮 Se agota en ~{{ dias }} días
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="product-actions">
+            <a href="{% url 'actualizar_stock' producto.pk %}" class="btn btn-primary btn-sm">📦 Stock</a>
+            <a href="{% url 'registrar_venta' producto.pk %}" class="btn btn-purple btn-sm">📈 Venta</a>
+            <a href="{% url 'editar_producto' producto.pk %}" class="btn btn-secondary btn-sm">✏️</a>
+            <a href="{% url 'eliminar_producto' producto.pk %}" class="btn btn-danger btn-sm">🗑️</a>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-muted);">
+        <div style="font-size:3rem;margin-bottom:12px;">🔍</div>
+        <p>No se encontraron productos.</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+            <a href="{% url 'cargar_datos_iniciales' %}" class="btn btn-purple">📦 Cargar Bebidas</a>
+            <a href="{% url 'agregar_producto' %}" class="btn btn-primary">➕ Agregar</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
